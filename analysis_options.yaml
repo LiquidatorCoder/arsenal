@@ -13,3 +13,6 @@ analyzer:
     unused_element: warning
     unused_field: warning
     unused_local_variable: warning
+    # lint is unpinned (pubspec.lock is not tracked): newer lint releases drop rules that
+    # older ones enable, so a required `// ignore:` on one resolution is "unnecessary" on another.
+    unnecessary_ignore: ignore
