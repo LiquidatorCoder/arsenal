@@ -6,7 +6,6 @@
   "integration_branch": "main",
   "verification": {
     "policy_files": [
-      ".claude/docs/routing.yaml",
       "analysis_options.yaml",
       ".fvmrc",
       "test/flutter_test_config.dart",
@@ -20,7 +19,41 @@
       "example/.dart_tool/",
       "example/build/",
       "coverage/"
-    ]
+    ],
+    "global_inputs": [".claude/harness/**", ".claude/harness-version", "tool/harness/**"],
+    "selection": "inputs",
+    "inputs": {
+      "assets": ["pubspec.yaml", "lib/fonts/**", "screenshots/**"],
+      "analyze": ["**/*.dart", "lib/fonts/**", "pubspec.yaml", "pubspec.lock", "analysis_options.yaml", "example/pubspec.yaml", "example/pubspec.lock", "example/analysis_options.yaml", ".fvmrc"],
+      "test": ["lib/**", "test/**", "pubspec.yaml", "pubspec.lock", "analysis_options.yaml", "dart_test.yaml", ".fvmrc"],
+      "example_analyze": ["example/**", "lib/**", "pubspec.yaml", "pubspec.lock", "analysis_options.yaml", ".fvmrc"],
+      "publish_dry_run": [
+        "pubspec.yaml",
+        "pubspec.lock",
+        "lib/**",
+        "test/**",
+        "example/**",
+        "tool/**",
+        "doc/**",
+        "screenshots/**",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE",
+        "Makefile",
+        "analysis_options.yaml",
+        ".pubignore",
+        ".gitignore",
+        ".fvmrc"
+      ]
+    },
+    "ci": {
+      "workflows": ["ci.yml"],
+      "jobs": ["Tests + goldens"],
+      "covers": {
+        "analyze": ["ci.yml#Tests + goldens"],
+        "test": ["ci.yml#Tests + goldens"]
+      }
+    }
   },
   "risk": {
     "rules": [
@@ -36,17 +69,14 @@
       { "match": "test/goldens/**", "tier": "normal", "why": "an accepted visual change must be re-proved by an actual test run, not by the PNG alone" },
       { "match": "test/**", "tier": "normal", "why": "the widget + golden suite" },
       { "match": "pubspec.yaml", "tier": "full", "why": "version, SDK constraints, the bundled-font manifest and the pub.dev screenshot list" },
-      { "match": "CHANGELOG.md", "tier": "full", "why": "part of the pub.dev release artifact" },
-      { "match": "LICENSE", "tier": "full", "why": "distribution terms of a published artifact; pub publish validates its presence" },
+      { "match": "CHANGELOG.md", "tier": "full", "why": "part of the pub.dev release artifact; publish_dry_run declares it as an input (pub validates it)" },
+      { "match": "LICENSE", "tier": "full", "why": "distribution terms of a published artifact; publish_dry_run declares it as an input (pub publish validates its presence)" },
       { "match": "screenshots/**", "tier": "full", "why": "referenced by pubspec `screenshots:` — a missing or renamed file fails pub publish validation" },
       { "match": ".fvmrc", "tier": "full", "why": "the pinned Flutter SDK renders the goldens; changing it can invalidate all 21 at once" },
       { "match": "analysis_options.yaml", "tier": "normal", "why": "lint config re-scopes every analyze run" },
       { "match": "Makefile", "tier": "normal", "why": "the repo's own command surface (get/test/analyze/verify-goldens)" },
-      { "match": ".github/workflows/**", "tier": "normal", "why": "CI definition — what 'passing' means on a PR" },
       { "match": "tool/harness/**", "tier": "normal", "why": "verifier, gate and review logic" },
       { "match": "tool/**", "tier": "normal", "why": "golden generation and the pre-commit hook that stages regenerated PNGs" },
-      { "match": ".claude/docs/routing.yaml", "tier": "normal", "why": "verification policy" },
-      { "match": "AGENTS.md", "tier": "normal", "why": "the rules agents work from" },
       { "match": "example/**", "tier": "normal", "why": "gated by the example_analyze check, which does not run at fast" },
       { "match": "README.md", "tier": "fast", "why": "documentation" },
       { "match": "doc/**", "tier": "fast", "why": "documentation — `doc/`, singular, is the pub package-layout convention" },
@@ -66,7 +96,10 @@
       { "match": "lib/spacing.dart", "mode": "standard", "why": "a token change silently re-lays-out every downstream app" },
       { "match": "lib/typography.dart", "mode": "standard", "why": "a token change silently changes text metrics in every downstream app" },
       { "match": "lib/theme.dart", "mode": "standard", "why": "the ThemeData every consumer applies" },
-      { "match": "lib/fonts/**", "mode": "standard", "why": "font binaries are redistributed inside the published archive — rendering and licensing both matter" }
+      { "match": "lib/fonts/**", "mode": "standard", "why": "font binaries are redistributed inside the published archive — rendering and licensing both matter" },
+      { "match": ".github/workflows/**", "mode": "fast", "why": "CI definition — what 'passing' means on a PR (moved from a risk.rules verify tier: no local check reads it)" },
+      { "match": "AGENTS.md", "mode": "fast", "why": "the rules agents work from (moved from a risk.rules verify tier: no check reads it)" },
+      { "match": ".claude/docs/routing.yaml", "mode": "fast", "why": "verification policy notes (moved from a risk.rules verify tier: no check reads it)" }
     ],
     "preamble": [
       "arsenal is a cyberpunk Flutter design system, published to pub.dev as the `arsenal` package. Review the diff below for correctness and for anything that would harm a downstream consumer:",
