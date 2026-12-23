@@ -59,7 +59,8 @@ These are the repo's real commands, from the `Makefile` and CI. Prefer `make`.
 | `make install-hooks` | installs the pre-commit golden hook (run once per clone) |
 
 CI (`.github/workflows/ci.yml`, macOS) reads the version from `.fvmrc`, installs it,
-then runs `make get` → `flutter analyze` → `make verify-goldens`.
+then runs `make get` → `flutter analyze` → `make verify-goldens`. Two more jobs analyze `lib/` on the
+minimum supported Flutter and run the publish dry run.
 
 ## Toolchain — use `fvm flutter`
 
@@ -136,10 +137,8 @@ tool/harness/verify full     # + publish dry-run (advisory, does not gate)
 - Installed harness version: `.claude/harness-version`. The shared runtime lives at
   `~/.claude/harness/runtime/lib/` and is imported, not vendored.
 
-## Known wart
+## Published archive
 
-`tool/harness/**` is not excluded from the published package, so its `.mjs` files are
-part of the pub.dev archive (as `tool/*.sh` already were). The archive is ~3 MB and
-`publish --dry-run` reports 0 warnings, so this was left alone rather than changing the
-repo's publish semantics during the harness install. Adding a `.pubignore` is the fix if
-it ever matters.
+`.pubignore` keeps tests, goldens, tooling and agent files out of the pub.dev archive. It replaces
+`.gitignore` for publishing, so a new `.gitignore` pattern must be added there too. Check the file list
+with `make publish-check`.
