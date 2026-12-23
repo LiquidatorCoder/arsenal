@@ -16,8 +16,9 @@ concurrency:
 jobs:
   golden-tests:
     name: Tests + goldens
-    runs-on: macos-latest
-    timeout-minutes: 30
+    # Intel pool: the arm64 macOS pool had no free runners, and goldens need macOS.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
     steps:
       - name: Checkout code
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -34,8 +35,8 @@ jobs:
           flutter-version: ${{ steps.fvm.outputs.version }}
           channel: stable
           cache: true
-          cache-key: flutter-${{ runner.os }}-${{ steps.fvm.outputs.version }}
-          pub-cache-key: flutter-pub-${{ runner.os }}-${{ hashFiles('pubspec.lock') }}
+          cache-key: flutter-${{ runner.os }}-${{ runner.arch }}-${{ steps.fvm.outputs.version }}
+          pub-cache-key: flutter-pub-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('pubspec.lock') }}
 
       - name: Install dependencies
         run: make get
