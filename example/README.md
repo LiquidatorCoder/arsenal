@@ -1,17 +1,31 @@
-# arsenal_example
+# Arsenal gallery
 
-A new Flutter project.
+A runnable tour of the [arsenal](https://pub.dev/packages/arsenal) design system: every component and its states, a
+live accent switcher, and two full screens (Mission Control and Operator Profile).
 
-## Getting Started
+```bash
+cd example
+flutter run
+```
 
-This project is a starting point for a Flutter application.
+The smallest Arsenal app:
 
-A few resources to get you started if this is your first Flutter project:
+```dart
+import 'package:arsenal/arsenal.dart';
+import 'package:flutter/material.dart';
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+void main() => runApp(
+  MaterialApp(
+    theme: arsenalTheme(),
+    home: ArScaffold(
+      appBar: const ArAppBar(title: 'Mission control'),
+      child: Center(
+        child: ArButton.primary(label: 'Engage', onPressed: () {}),
+      ),
+    ),
+  ),
+);
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Start reading at [`lib/main.dart`](lib/main.dart). The two screens ship in the package itself:
+`ArExampleMissionControl` and `ArExampleOperatorProfile`.

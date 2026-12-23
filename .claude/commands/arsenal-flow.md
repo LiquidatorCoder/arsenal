@@ -18,14 +18,21 @@ import 'package:arsenal/arsenal.dart';
 | `surface` | `#111111` | Cards, containers |
 | `surfaceVariant` | `#1C1C1C` | Elevated surfaces, input fields |
 | `accent` | `#FC0053` | Brand red — CTAs, active states, highlights |
+| `accentStrong` | `#E6004C` | Accent fill under white text (AA contrast) |
+| `onAccent` | `#FFFFFF` | Text and icons on an accent fill |
 | `accentDim` | `#FC0053` 20% | Selection overlays, glows |
 | `onBackground` | `#F0F0F0` | Primary text |
 | `onSurface` | `#CCCCCC` | Secondary text on cards |
-| `muted` | `#666666` | Captions, placeholders, inactive |
+| `muted` | `#8C8C8C` | Captions, placeholders, inactive labels |
+| `inactive` | `#4A4A4A` | Non-text inactive marks (upcoming steps, handles). Never text |
 | `border` | `#2A2A2A` | Dividers, card outlines |
 | `error` | `#FF4444` | Error states |
+| `success` / `warning` / `info` | `#00E676` / `#FF9800` / `#00BCD4` | Status |
 | `scrim` | `#000000` 60% | Image overlays for legibility |
-| `gradientCenter` | `#3D0020` | Radial background glow (used by ArScaffold) |
+| `gradientCenter` | `#2B0017` | Radial background glow (used by ArScaffold) |
+
+In widgets, read the brand colours (`accent`, `accentStrong`, `onAccent`, `glow`) from `ArsenalTheme.of(context)` so a
+rebrand through `arsenalTheme(accent: ...)` reaches them.
 
 Use `.withValues(alpha: x)` for opacity, **never** `.withOpacity()`.
 
@@ -56,7 +63,7 @@ All styles default to `color: ArsenalColors.onBackground`. Override with `.copyW
 xs=4  sm=8  md=16  lg=24  xl=32  xxl=48  xxxl=64
 iconSm=16  iconMd=24  iconLg=32
 avatarSm=32  avatarMd=48  avatarLg=64
-buttonHeight=52  chipHeight=32
+buttonHeight=52  chipHeight=32  appBarHeight=52  navHeight=64  minTapTarget=44
 ```
 **Zero border radius everywhere.** Arsenal is strictly sharp-cornered. Never use `BorderRadius`. Never use `RoundedRectangleBorder`. Never use `CircleBorder` except on `ArAvatar`.
 
@@ -74,7 +81,7 @@ ArScaffold(
   showCornerBrackets: true,                            // default — ⌐ top-left, ¬ bottom-right
 )
 ```
-Wraps content in `arsenalDarkTheme`. **Every Arsenal page must use `ArScaffold` as its root.**
+Keeps the app theme when it is an Arsenal theme, otherwise applies `arsenalDarkTheme`. **Every Arsenal page must use `ArScaffold` as its root.**
 Set `gradient: false` for full-screen media or custom backgrounds.
 
 #### `ArButton` — three variants
@@ -86,16 +93,17 @@ ArButton.ghost(label: 'CANCEL', onPressed: () {})
 // Optional params (all variants):
 width: double.infinity   // full-width
 isLoading: true          // shows spinner
-isDisabled: true         // 30% opacity, non-interactive
+isDisabled: true         // dimmed, non-interactive (a null onPressed does the same)
+icon: Icons.bolt         // leading icon
 ```
 - Labels are auto-uppercased internally.
-- Height is fixed at `ArsenalSpacing.buttonHeight` (52px).
+- At least `ArsenalSpacing.buttonHeight` (52px) tall; grows with the text scale.
 
 #### `ArProgressSteps` — onboarding / step indicator
 ```dart
 ArProgressSteps(total: 4, current: 0)  // 0-indexed
 ```
-Active step expands (accent), others are small muted dots. Animated.
+Active step expands (accent), completed steps are tinted, upcoming ones are outlined. Animated.
 
 #### `ArChip` — filter / selection chip
 ```dart
@@ -123,7 +131,26 @@ ArBottomSheet.show(context,
   child: ...,
 )
 ```
-Sharp corners, surface background, drag handle. Content is Arsenal-themed automatically.
+Sharp corners, surface background, drag handle, close button beside the title. Lifts above the keyboard. The child is in a
+scroll view; pass `scrollable: false` for a child that scrolls itself.
+
+#### `ArCard`, `ArTextField`
+```dart
+ArCard(accentEdge: ArsenalColors.info, onTap: () {}, child: ...)
+ArTextField(label: 'Codename', hint: 'VECTOR_K', errorText: error, onChanged: ...)
+```
+Use these instead of hand-built containers and raw `TextField`s.
+
+#### Motion: `ArsenalMotion`, `ArReveal`, `ArDecodeText`
+```dart
+ArReveal(delay: const Duration(milliseconds: 60), child: ...)   // one-shot entrance
+ArDecodeText(text: 'VECTOR_K', style: ArsenalTypography.hero)         // at most one per screen
+AnimatedContainer(duration: ArsenalMotion.resolve(context, ArsenalMotion.fast), curve: ArsenalMotion.easeOut)
+```
+Always pass durations through `ArsenalMotion.resolve` (reduced motion). Nothing decorative loops.
+
+#### `ArPressable` — base of every custom control
+Never use a raw `GestureDetector` for a control: `ArPressable` adds hover, focus ring, keyboard and semantics.
 
 ---
 
@@ -135,7 +162,7 @@ Sharp corners, surface background, drag handle. Content is Arsenal-themed automa
 4. **Text hierarchy**: hero/display for titles (BigShouldersDisplay), Rajdhani for all UI copy, JetBrainsMono only for technical/status text.
 5. **Dividers and borders** use `ArsenalColors.border` (`#2A2A2A`) at 1px.
 6. **No `@injectable`, `@freezed`, `@RoutePage`** in Arsenal files — pure Flutter/Dart only.
-7. **Isolation**: Arsenal source files import only `flutter/material.dart`, `google_fonts`, and each other (`package:arsenal/...`). They do not depend on any consumer-app code.
+7. **Isolation**: Arsenal source files import only the Flutter SDK and each other (`package:arsenal/...`). They do not depend on any consumer-app code.
 
 ---
 
@@ -236,7 +263,7 @@ No code generation needed. Do not add `@RoutePage()` annotations unless the user
 ---
 
 ### Golden tests
-Every component has a committed PNG snapshot in `test/core/arsenal/goldens/`.
+Every component has a committed PNG snapshot in `test/goldens/`.
 After modifying any Arsenal source file, the pre-commit hook auto-regenerates and stages the affected PNGs. To regenerate manually:
 ```bash
 make update-goldens   # smart — only changed components
