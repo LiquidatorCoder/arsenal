@@ -9,10 +9,10 @@ later reader can re-check it instead of trusting this file.
 ## What this repo is
 
 **arsenal** is a cyberpunk / tech-noir **Flutter design system**, published to pub.dev as
-the `arsenal` package (currently `0.1.2`). It is a library, not an app. It ships
+the `arsenal` package (version in `pubspec.yaml`). It is a library, not an app. It ships
 components, design tokens, a theme, and three bundled font families.
 
-- Dart SDK `>=3.8.0 <4.0.0`, Flutter `>=3.19.0` (`pubspec.yaml`)
+- Dart SDK `>=3.8.0 <4.0.0`, Flutter `>=3.32.0` (`pubspec.yaml`)
 - **Flutter is pinned to 3.41.4 by `.fvmrc`** — see "Toolchain" below, this matters
 - Lints: `package:lint/analysis_options.yaml` plus `strict-casts`, `strict-inference`,
   `strict-raw-types` (`analysis_options.yaml`). Static analysis currently reports no
@@ -28,11 +28,12 @@ lib/colors.dart         \
 lib/spacing.dart         |  design tokens: changing one of these four restyles
 lib/typography.dart      |  every consumer app and re-renders every golden
 lib/theme.dart          /
+lib/motion.dart         durations, curves and the reduced-motion helper
 lib/components/ar_*.dart  the components (ArButton, ArChip, ArScaffold, ...)
 lib/examples/ar_example_*.dart  full example screens, also exported
 lib/fonts/*.ttf         bundled font binaries, declared in pubspec `flutter: fonts:`
 test/*_test.dart        one test file per component
-test/goldens/*.png      21 committed golden snapshots — the main regression evidence
+test/goldens/*.png      committed golden snapshots — the main regression evidence
 test/flutter_test_config.dart   installs a golden comparator with 0.5% pixel tolerance
 test/arsenal_test_helpers.dart  loads fonts; pumps at a fixed 390x844 @3x surface
 example/                demo app with its own pubspec
@@ -64,8 +65,8 @@ then runs `make get` → `flutter analyze` → `make verify-goldens`.
 
 `.fvmrc` pins **Flutter 3.41.4**, and this repo's own golden scripts
 (`tool/update_goldens.sh`, `tool/pre_commit_goldens.sh`) invoke **`fvm flutter`**. The
-`Makefile` says plain `flutter`; CI gets away with that only because the workflow
-installs the pinned version first.
+`Makefile` uses `fvm flutter` when fvm is installed and plain `flutter` otherwise (CI, where
+the workflow installs the pinned version first).
 
 Locally the two are **not** interchangeable. Golden PNGs are rendered by the Flutter
 engine, so running the suite on a different Flutter can fail goldens for reasons that
@@ -75,7 +76,7 @@ its output and in `verify.json` if it had to fall back.
 
 ## Goldens — the one thing to get right here
 
-21 golden PNGs are committed. They are **generated evidence**: never hand-edit one, and
+The golden PNGs are **generated evidence**: never hand-edit one, and
 never `git add` a changed PNG you have not explained.
 
 - Changing a **component** → regenerate only its goldens.
@@ -86,12 +87,11 @@ never `git add` a changed PNG you have not explained.
 
 ## Style — what the repo actually does
 
-- **There is no formatter gate.** No format target in the `Makefile`, no format step in
-  CI, and most Dart files here do not satisfy `dart format` — the source is written to a
-  wider line than dart format's 80-column default. Do **not** run `dart format` across
-  the repo: it would rewrite most of the tree for no reviewed reason. Match the
-  surrounding file's width instead. The harness verifier deliberately does not gate on
-  it (`.claude/docs/routing.yaml` → `not_checked`).
+- `dart format` is configured for 120 columns (`formatter: page_width` in both
+  `analysis_options.yaml` files), so `fvm dart format` on the files you touch is safe.
+  There is no formatter gate in CI or in the harness verifier.
+- Controls are built on `ArPressable`, never a raw `GestureDetector`. Durations go through
+  `ArsenalMotion.resolve` so reduced motion is respected.
 - Opacity is written `.withValues(alpha: x)`, never `.withOpacity()`
   (`.claude/commands/arsenal-flow.md`, and the components themselves).
 - Component design conventions — the colour/typography/spacing tokens and how the

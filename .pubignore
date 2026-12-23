@@ -1,0 +1,54 @@
+# What `pub publish` leaves out. This file REPLACES .gitignore in this directory,
+# so every .gitignore pattern is repeated below. Keep the two in step.
+
+# Repository tooling and tests, not part of the package.
+/tool/
+/test/
+/.claude/
+/.github/
+/doc/agents/
+/AGENTS.md
+/CLAUDE.md
+/Makefile
+/.fvmrc
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# macOS
+.DS_Store
+
+# Coverage
+coverage/
+
+# Example app build artifacts
+example/.dart_tool/
+example/build/
+example/.flutter-plugins
+example/.flutter-plugins-dependencies
+example/ios/Pods/
+example/ios/.symlinks/
+example/android/.gradle/
+example/android/local.properties
+
+# Stray local files and secrets
+.env
+.env.*
+*.jks
+*.keystore
+key.properties
+*.log
